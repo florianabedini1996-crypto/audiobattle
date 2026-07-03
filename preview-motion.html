@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AudioBattle — Motion Preview</title>
+<style>
+  :root{
+    --void:#070910;--panel:#10131C;--panel2:#171B27;--panel3:#1F2434;--border:#252B3B;--border2:#323A4F;
+    --ink:#F5F6F9;--dim:#8990A6;--faint:#535B73;
+    --coral:#FF5A2C;--cyan:#22D3EE;--gold:#F5B400;--danger:#FF496B;--green:#39D98A;
+    --ease:cubic-bezier(.22,1,.36,1);--ease-micro:cubic-bezier(.16,1,.3,1);--ease-danger:cubic-bezier(.4,0,.2,1);
+    --dur-fast:120ms;--dur-base:220ms;--dur-smooth:420ms;--press:.97;--hover-scale:1.015;--card-lift:-3px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0d1830,transparent),var(--void);color:var(--ink);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:28px 18px 80px}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-weight:900;letter-spacing:-.02em;font-size:30px;margin:0}
+  .sub{color:var(--dim);margin:6px 0 0}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:18px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px}
+  .panel2{background:var(--panel2);border:1px solid var(--border);border-radius:14px}
+  .label{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--faint);font-family:ui-monospace,monospace;margin-bottom:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .t-coral{color:var(--coral)}.t-cyan{color:var(--cyan)}.t-gold{color:var(--gold)}.t-danger{color:var(--danger)}.t-green{color:var(--green)}
+  .dim{color:var(--dim)}.faint{color:var(--faint)}
+
+  /* buttons */
+  .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;font-size:14px;cursor:pointer;color:#000;display:inline-flex;gap:8px;align-items:center;justify-content:center;
+    transition:transform var(--dur-fast) var(--ease-micro),filter var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease);will-change:transform}
+  .btn:hover:not(:disabled){transform:translateY(-1px) scale(var(--hover-scale));filter:brightness(1.06)}
+  .btn:active:not(:disabled){transform:scale(var(--press));transition-duration:60ms}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .coral{background:var(--coral)}.coral:hover:not(:disabled){box-shadow:0 8px 30px -8px rgba(255,90,44,.65)}
+  .cyan{background:var(--cyan)}.cyan:hover:not(:disabled){box-shadow:0 8px 30px -8px rgba(34,211,238,.6)}
+  .gold{background:var(--gold)}
+  .ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--border)}
+  .danger{background:var(--danger);color:#fff}
+
+  .pulse{animation:glowPulse 2.2s var(--ease) infinite}
+  @keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,90,44,0)}50%{box-shadow:0 0 26px -4px rgba(255,90,44,.6)}}
+
+  /* card hover + shimmer + glow */
+  .card{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;overflow:hidden;
+    transition:transform var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease);will-change:transform}
+  .card:hover{transform:translateY(var(--card-lift));box-shadow:0 18px 40px -20px rgba(34,211,238,.5)}
+  .shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.10) 50%,transparent 68%);transform:translateX(-120%);animation:shimmerX 3.2s var(--ease) infinite}
+  @keyframes shimmerX{to{transform:translateX(120%)}}
+
+  .badge{display:inline-block;font-family:ui-monospace,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px}
+  .b-cyan{background:rgba(34,211,238,.14);color:var(--cyan)}
+  .b-gold{background:rgba(245,180,0,.14);color:var(--gold)}
+  .b-coral{background:rgba(255,90,44,.14);color:var(--coral)}
+
+  .slam{animation:slamIn 320ms var(--ease-micro) both}
+  @keyframes slamIn{0%{opacity:0;transform:scale(1.35)}60%{opacity:1;transform:scale(.96)}100%{transform:scale(1)}}
+
+  /* success */
+  .success{animation:successPop var(--dur-smooth) var(--ease-micro) both}
+  @keyframes successPop{0%{opacity:0;transform:scale(.92)}55%{transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+  .check{width:22px;height:22px;border-radius:50%;background:var(--green);color:#04140c;display:grid;place-items:center;font-weight:900}
+
+  /* vote meter */
+  .meter{height:12px;border-radius:999px;background:var(--panel3);overflow:hidden;display:flex}
+  .meter>i{display:block;height:100%;transition:width .6s var(--ease)}
+  .voteBtn{flex:1;border-radius:12px;padding:14px;border:1px solid var(--border);background:var(--panel2);color:var(--ink);cursor:pointer;font-weight:700;
+    transition:transform var(--dur-base) var(--ease-micro),box-shadow var(--dur-base) var(--ease),border-color var(--dur-base)}
+  .voteBtn.L:hover{border-color:var(--coral);box-shadow:0 0 24px -10px var(--coral)}
+  .voteBtn.R:hover{border-color:var(--cyan);box-shadow:0 0 24px -10px var(--cyan)}
+  .bump{animation:voteBump var(--dur-base) var(--ease-micro)}
+  @keyframes voteBump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .locked{opacity:.7;cursor:default}
+
+  /* battle intro / drop */
+  .stage{position:relative;height:230px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0b0f1a,#070910);border:1px solid var(--border);display:grid;place-items:center}
+  .count{font-weight:900;font-size:96px;line-height:1;letter-spacing:-.03em}
+  .drop-shake{animation:dropShake .45s ease-in-out}
+  @keyframes dropShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,3px)}}
+  .zoompop{animation:zoomPop .5s var(--ease-micro)}
+  @keyframes zoomPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+  /* winner */
+  .rays{position:absolute;left:50%;top:40%;width:180%;height:180%;transform:translate(-50%,-50%);opacity:.18;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg,rgba(245,180,0,.9) 0deg 6deg,transparent 6deg 18deg);animation:rays 22s linear infinite;
+    -webkit-mask:radial-gradient(circle,#000 0%,transparent 62%);mask:radial-gradient(circle,#000 0%,transparent 62%)}
+  @keyframes rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .winPop{animation:winnerPop .6s cubic-bezier(.2,.9,.3,1.3) both}
+  @keyframes winnerPop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .confetti i{position:absolute;top:-8px;width:8px;height:12px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(260px) rotate(360deg);opacity:.3}}
+
+  /* modal */
+  .backdrop{position:fixed;inset:0;background:rgba(3,5,10,.72);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:50;animation:fade .28s var(--ease-danger) both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{max-width:380px;width:100%;background:var(--panel);border:1px solid var(--danger);border-radius:18px;padding:20px;box-shadow:0 0 60px -12px var(--danger);animation:dangerIn .32s var(--ease-danger) both}
+  @keyframes dangerIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  input{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;margin:6px 0 14px}
+  input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+  .hidden{display:none}
+
+  .reduce-note{margin-top:26px;color:var(--faint);font-size:13px}
+  .toggle{display:inline-flex;gap:8px;align-items:center;cursor:pointer;user-select:none;color:var(--dim);font-size:13px}
+  .rm .pulse,.rm .shimmer::after,.rm .rays,.rm .confetti{animation:none!important}
+  .rm .card:hover,.rm .btn:hover:not(:disabled){transform:none!important}
+  .rm *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div>
+      <h1>🔥 AudioBattle — <span class="t-coral">Motion System</span></h1>
+      <p class="sub">Interactive preview of the premium motion & interaction layer. Click things.</p>
+    </div>
+    <label class="toggle"><input type="checkbox" id="rm" onchange="document.getElementById('root').classList.toggle('rm',this.checked)"> Simulate reduced motion</label>
+  </div>
+
+  <div class="grid">
+    <!-- Buttons -->
+    <div class="panel">
+      <div class="label">Primary buttons · hover · press · loading → success</div>
+      <div class="row">
+        <button class="btn coral" id="submitBtn" onclick="doSubmit()">🔥 Submit Drop</button>
+        <button class="btn cyan">Join Event</button>
+        <button class="btn ghost">Cancel</button>
+      </div>
+      <p class="faint" style="font-size:12px;margin:12px 0 0">Hover = lift + glow · press = spring · click Submit for the loading→success sequence.</p>
+    </div>
+
+    <!-- Open voting pulse -->
+    <div class="panel">
+      <div class="label">Host “Open Voting” · gentle glow pulse</div>
+      <div class="row" style="flex-direction:column;align-items:stretch">
+        <span class="badge b-cyan" style="width:max-content">● Listening phase</span>
+        <button class="btn coral pulse" style="margin-top:10px">▶ Open voting</button>
+      </div>
+    </div>
+
+    <!-- Card hover -->
+    <div class="panel">
+      <div class="label">Sound Pool card · hover-lift · shimmer</div>
+      <div class="card shimmer">
+        <div class="row" style="justify-content:space-between">
+          <b>Neon Runner</b><span class="badge b-gold">★ Featured</span>
+        </div>
+        <div class="dim" style="font-size:13px;margin-top:4px">OBLA · link</div>
+      </div>
+    </div>
+
+    <!-- New drop badge -->
+    <div class="panel">
+      <div class="label">New submission arrives · NEW DROP badge (3s)</div>
+      <button class="btn ghost" onclick="newDrop(this)">Simulate incoming drop</button>
+      <div id="pool" style="margin-top:12px;display:grid;gap:8px"></div>
+    </div>
+
+    <!-- Vote -->
+    <div class="panel" style="grid-column:1/-1">
+      <div class="label">Voting · side bump · animated meter · count-up %</div>
+      <div class="row" style="gap:14px;margin-bottom:12px">
+        <button class="voteBtn L" onclick="vote('L',this)">◀ MIDNIGHT</button>
+        <button class="voteBtn R" onclick="vote('R',this)">SUNRISE ▶</button>
+      </div>
+      <div class="row" style="justify-content:space-between;font-weight:900;font-size:26px">
+        <span class="t-coral" id="lp">50%</span><span class="t-cyan" id="rp">50%</span>
+      </div>
+      <div class="meter" style="margin-top:8px"><i id="lm" style="width:50%;background:var(--coral)"></i><i id="rm2" style="width:50%;background:var(--cyan)"></i></div>
+    </div>
+
+    <!-- Battle intro -->
+    <div class="panel" style="grid-column:1/-1">
+      <div class="label">OBS battle intro · 3 · 2 · 1 · DROP · shake + zoom punch</div>
+      <button class="btn cyan" onclick="runIntro()">Play intro</button>
+      <div class="stage" id="stage" style="margin-top:12px"><span class="dim">stage ready</span></div>
+    </div>
+
+    <!-- Winner -->
+    <div class="panel" style="grid-column:1/-1">
+      <div class="label">Winner reveal · gold rays · WINNER pop · confetti</div>
+      <button class="btn gold" onclick="runWinner()">Reveal winner</button>
+      <div class="stage" id="winStage" style="margin-top:12px"><span class="dim">awaiting result</span></div>
+    </div>
+
+    <!-- Danger modal -->
+    <div class="panel">
+      <div class="label">Advanced Host Controls · End Event (type END)</div>
+      <button class="btn danger" onclick="openModal()">⚠ End event immediately</button>
+    </div>
+  </div>
+
+  <p class="reduce-note">All motion is CSS transform/opacity, GPU-friendly, and collapses to instant/fade under <span class="mono">prefers-reduced-motion</span> (toggle above to preview).</p>
+</div>
+
+<div id="modal" class="hidden"></div>
+
+<script>
+  function doSubmit(){
+    const b=document.getElementById('submitBtn');if(b.dataset.busy)return;b.dataset.busy=1;
+    const html=b.innerHTML;b.disabled=true;b.innerHTML='⏳ Uploading…';
+    setTimeout(()=>{b.classList.add('success');b.style.background='var(--green)';b.style.color='#04140c';b.innerHTML='✓ Your Drop is in!';
+      setTimeout(()=>{b.classList.remove('success');b.style.background='';b.style.color='';b.innerHTML=html;b.disabled=false;delete b.dataset.busy;},1600);},1100);
+  }
+  let pool=0;
+  function newDrop(){
+    const el=document.getElementById('pool');const names=['Redline','Ghost Melody','Bass Theory','Skyline'];
+    const d=document.createElement('div');d.className='card';d.style.padding='10px 12px';d.style.position='relative';
+    d.innerHTML='<span class="badge b-cyan" style="position:absolute;top:-8px;right:-6px;background:var(--cyan);color:#000;animation:slamIn .4s var(--ease-micro)">New drop</span><b>'+names[pool%4]+'</b> <span class="dim" style="font-size:12px">· just now</span>';
+    d.style.animation='successPop .42s var(--ease) both';el.prepend(d);pool++;
+    const badge=d.querySelector('.badge');setTimeout(()=>badge&&badge.remove(),3000);
+    while(el.children.length>4)el.lastChild.remove();
+  }
+  let L=50;
+  function vote(side,btn){
+    btn.classList.remove('bump');void btn.offsetWidth;btn.classList.add('bump');
+    L=Math.max(6,Math.min(94,L+(side==='L'?7:-7)));const R=100-L;
+    document.getElementById('lm').style.width=L+'%';document.getElementById('rm2').style.width=R+'%';
+    countTo('lp',L);countTo('rp',R);
+  }
+  function countTo(id,to){const e=document.getElementById(id);let from=parseInt(e.textContent)||0;const step=()=>{from+=(to>from?1:-1);e.textContent=from+'%';if(from!==to)requestAnimationFrame(step);};step();}
+  function runIntro(){
+    const s=document.getElementById('stage');const seq=['3','2','1','DROP'];let i=0;s.innerHTML='';
+    const tick=()=>{ if(i>=seq.length){s.classList.add('drop-shake');setTimeout(()=>s.classList.remove('drop-shake'),450);
+        s.innerHTML='<div class="row" style="gap:18px"><div class="card zoompop" style="background:rgba(255,90,44,.1);border-color:var(--coral)">MIDNIGHT</div><b class="t-gold" style="font-size:28px">VS</b><div class="card zoompop" style="background:rgba(34,211,238,.1);border-color:var(--cyan)">SUNRISE</div></div>';return;}
+      const val=seq[i++];const isDrop=val==='DROP';
+      s.innerHTML='<span class="count '+(isDrop?'t-coral':'t-gold')+' zoompop">'+val+'</span>';
+      if(isDrop){s.classList.add('drop-shake');setTimeout(()=>s.classList.remove('drop-shake'),450);}
+      setTimeout(tick,isDrop?650:520); };
+    tick();
+  }
+  function runWinner(){
+    const s=document.getElementById('winStage');s.style.position='relative';
+    s.innerHTML='<div style="text-align:center" role="status"><div class="mono t-gold" style="font-size:13px">⟳ Calculating winner…</div><div class="dim" style="font-size:12px;margin-top:4px">Tallying the crowd</div></div>';
+    setTimeout(()=>{
+      s.innerHTML='<div class="rays"></div><div class="winPop" style="text-align:center;position:relative;z-index:2"><div class="t-gold mono" style="letter-spacing:.3em;font-size:12px">WINNER</div><div style="font-weight:900;font-size:40px">SUNRISE</div><div class="dim">advances to Round 2</div></div>';
+      const colors=['#FF5A2C','#22D3EE','#F5B400','#39D98A','#fff'];const c=document.createElement('div');c.className='confetti';c.style.position='absolute';c.style.inset='0';c.style.overflow='hidden';
+      for(let k=0;k<40;k++){const i=document.createElement('i');i.style.left=(Math.random()*100)+'%';i.style.background=colors[k%5];i.style.animationDuration=(1+Math.random()*1.2)+'s';i.style.animationDelay=(Math.random()*.3)+'s';c.appendChild(i);}
+      s.appendChild(c);setTimeout(()=>c.remove(),2600);
+    },800);
+  }
+  function openModal(){
+    const m=document.getElementById('modal');m.className='backdrop';m.onclick=(e)=>{if(e.target===m)closeModal();};
+    m.innerHTML='<div class="modal"><div class="row" style="gap:8px;margin-bottom:6px"><span class="t-danger" style="font-size:20px">⚠</span><b style="font-size:18px">End this event?</b></div>'
+      +'<p class="dim" style="font-size:14px;margin:0 0 14px">This will close submissions, stop battles and show guests that the event has ended.</p>'
+      +'<div class="faint mono" style="font-size:11px;text-transform:uppercase;letter-spacing:.1em">Type <b class="t-danger">END</b> to confirm</div>'
+      +'<input id="endInput" placeholder="END" oninput="checkEnd(this)" autofocus>'
+      +'<div class="row" style="gap:10px"><button class="btn ghost" style="flex:1" onclick="closeModal()">Cancel</button>'
+      +'<button id="endBtn" class="btn" style="flex:1;background:var(--panel2);color:var(--faint);cursor:not-allowed" disabled onclick="endEvent()">End Event</button></div></div>';
+  }
+  function checkEnd(i){const on=i.value.toUpperCase()==='END';const b=document.getElementById('endBtn');b.disabled=!on;
+    b.style.background=on?'var(--danger)':'var(--panel2)';b.style.color=on?'#fff':'var(--faint)';b.style.cursor=on?'pointer':'not-allowed';}
+  function endEvent(){document.getElementById('modal').innerHTML='<div class="backdrop"><div class="modal" style="text-align:center;border-color:var(--border);box-shadow:none"><div style="font-weight:900;font-size:28px">Event ended</div><p class="dim">Guests now see a clean ending screen.</p><button class="btn ghost" onclick="closeModal()">Close</button></div></div>';}
+  function closeModal(){const m=document.getElementById('modal');m.className='hidden';m.innerHTML='';}
+</script>
+</body>
+</html>
